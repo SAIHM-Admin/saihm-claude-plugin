@@ -7,14 +7,14 @@ memory with another person's agent, take the share back, or erase a memory. Your
 also come with you to other AI assistants and models that use SAIHM.
 
 SAIHM encrypts each memory on your computer before sending it, so neither SAIHM nor the
-storage behind it can read your memories. For fast recall, SAIHM also keeps an
-unencrypted copy of your memories on your computer. Only your user account can read it,
-and you can go without one (see
+storage behind it can read your memories. For fast recall, SAIHM also keeps a copy of
+your memories on your computer, encrypted under your key. Only your user account can
+read it, and you can go without one (see
 [What this plugin runs, sends and keeps](#what-this-plugin-runs-sends-and-keeps)).
 
 This plugin adds the SAIHM MCP server,
 [`@saihm/mcp-server-pro`](https://www.npmjs.com/package/@saihm/mcp-server-pro) version
-0.15.0, which runs on your computer. It sets up the free tier, and it switches on its own
+0.16.0, which runs on your computer. It sets up the free tier, and it switches on its own
 when you upgrade by card, as described under Plans below.
 
 ## Where it works
@@ -29,7 +29,7 @@ when you upgrade by card, as described under Plans below.
   [guide](https://github.com/SAIHM-Admin/saihm-mcp-server-pro#claude-desktop-anthropic)
   explains.
 
-You need [Node.js](https://nodejs.org) 20.19 or later.
+You need [Node.js](https://nodejs.org) 24.13.1 or later.
 
 ## Install
 
@@ -48,7 +48,7 @@ instead of the plugin, and if you already installed the plugin, uninstall it
    terminal. It downloads the package, prints its version and exits:
 
    ```sh
-   npx -y @saihm/mcp-server-pro@0.15.0 --version
+   npx -y @saihm/mcp-server-pro@0.16.0 --version
    ```
 
 2. In Claude Code, add this repository as a plugin marketplace:
@@ -178,7 +178,7 @@ as it was when the backup was made.
 
 ## What this plugin runs, sends and keeps
 
-- It runs `npx -y @saihm/mcp-server-pro@0.15.0`. On the first start, npm downloads that
+- It runs `npx -y @saihm/mcp-server-pro@0.16.0`. On the first start, npm downloads that
   package and its dependencies from the npm registry.
 - The server connects only to `https://saihm.net`. It sends each memory there encrypted
   when Claude saves it, and fetches memories from there when Claude recalls them. It also
@@ -195,11 +195,13 @@ as it was when the backup was made.
   the session.
 - On your computer, the server keeps your key and its own state in `~/.saihm`, including a
   short-lived sign-in and, once it finds a paid plan, that plan's name. Neither holds your
-  key. It also keeps an unencrypted copy of your memories there, so that later recalls
-  fetch only what is new or has changed, on this computer or another. The copy holds every
+  key. It also keeps a copy of your memories there, so that later recalls fetch only what
+  is new or has changed, on this computer or another. The copy is encrypted under your key
+  once every AI client that uses this key runs SAIHM 0.16.0 or later. It holds every
   memory you save or read on this computer and, after the first recall, all of your
-  memories. Only your user account can read it, and `forget` removes a memory from it too.
-  This plugin keeps the copy on your own computer.
+  memories. Only your user account can read it, and `forget` removes a memory from it
+  too. This plugin keeps the copy on your own computer. If an earlier version left an
+  unencrypted copy, SAIHM removes it each time it starts.
 - Without the copy, each recall fetches all of your memories again. That is slower and, on
   a plan that limits recalls, such as the free tier, uses up its allowance faster. If you'd
   rather not keep one, quit every Claude Code window and any other app that runs SAIHM
@@ -258,7 +260,7 @@ delete the `recall.` files in that folder.
 
 ## Help
 
-- **The tools don't appear:** first check that you have Node.js 20.19 or later
+- **The tools don't appear:** first check that you have Node.js 24.13.1 or later
   (`node --version`). Then run the `npx` command from step 1 of Install once, open `/mcp`
   in Claude Code and reconnect the `plugin:saihm:saihm` server.
 - **Guide and reference:**
