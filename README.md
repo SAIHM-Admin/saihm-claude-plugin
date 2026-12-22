@@ -14,7 +14,7 @@ read it, and you can go without one (see
 
 This plugin adds the SAIHM MCP server,
 [`@saihm/mcp-server-pro`](https://www.npmjs.com/package/@saihm/mcp-server-pro) version
-0.16.0, which runs on your computer. It sets up the free tier, and it switches on its own
+0.17.0, which runs on your computer. It sets up the free tier, and it switches on its own
 when you upgrade by card, as described under Plans below.
 
 ## Where it works
@@ -48,7 +48,7 @@ instead of the plugin, and if you already installed the plugin, uninstall it
    terminal. It downloads the package, prints its version and exits:
 
    ```sh
-   npx -y @saihm/mcp-server-pro@0.16.0 --version
+   npx -y @saihm/mcp-server-pro@0.17.0 --version
    ```
 
 2. In Claude Code, add this repository as a plugin marketplace:
@@ -178,7 +178,7 @@ as it was when the backup was made.
 
 ## What this plugin runs, sends and keeps
 
-- It runs `npx -y @saihm/mcp-server-pro@0.16.0`. On the first start, npm downloads that
+- It runs `npx -y @saihm/mcp-server-pro@0.17.0`. On the first start, npm downloads that
   package and its dependencies from the npm registry.
 - The server connects only to `https://saihm.net`. It sends each memory there encrypted
   when Claude saves it, and fetches memories from there when Claude recalls them. It also
@@ -186,28 +186,32 @@ as it was when the backup was made.
   there with your key's public part and a signature, never the key itself, and the answer
   is how it finds a plan you paid for.
 - A join asks you to sign in to GitHub in your own browser.
-- The server asks Claude to load your memories before other work in each session, so
-  your memories become part of the conversation. If you have saved a profile (a memory
-  that starts with `SAIHM-PROFILE` and names you or your project), the server also asks
-  Claude to apply it and to say so in one line, and tells Claude that a profile sets
-  preferences only, and that sharing, erasing, installing, editing a settings or
-  instruction file, skipping a confirmation and writing a profile still need your yes in
-  the session.
+- The server asks Claude to start each session with a list of your memories, which reads
+  none of them and uses none of your plan's allowance, and then to read what the task
+  needs. The list shows the first line of each memory that this computer's copy holds,
+  and an id for the others. What Claude lists and reads becomes part of the
+  conversation. If you have saved a profile (a memory that starts with `SAIHM-PROFILE`
+  and names you or your project), the server also asks Claude, when the list or a search
+  shows it, to read it, to apply it and to say so in one line, and tells Claude that a
+  profile sets preferences only, and that sharing, erasing, installing, editing a
+  settings or instruction file, skipping a confirmation and writing a profile still need
+  your yes in the session.
 - On your computer, the server keeps your key and its own state in `~/.saihm`, including a
   short-lived sign-in and, once it finds a paid plan, that plan's name. Neither holds your
   key. It also keeps a copy of your memories there, so that later recalls fetch only what
   is new or has changed, on this computer or another. The copy is encrypted under your key
   once every AI client that uses this key runs SAIHM 0.16.0 or later. It holds every
-  memory you save or read on this computer and, after the first recall, all of your
+  memory you save or read on this computer and, after the first search, all of your
   memories. Only your user account can read it, and `forget` removes a memory from it
   too. This plugin keeps the copy on your own computer. If an earlier version left an
-  unencrypted copy, SAIHM removes it each time it starts.
-- Without the copy, each recall fetches all of your memories again. That is slower and, on
-  a plan that limits recalls, such as the free tier, uses up its allowance faster. If you'd
-  rather not keep one, quit every Claude Code window and any other app that runs SAIHM
-  with this key, uninstall the plugin (`claude plugin uninstall saihm`, or from the
-  Installed tab in `/plugin`, then quit that window too) and delete the `recall.` files in
-  `~/.saihm`. Then set up SAIHM with the guide's
+  unencrypted copy for this key, SAIHM removes it.
+- Without the copy, each session fetches all of your memories again, at its first search.
+  That is slower and, on a plan that limits recalls, such as the free tier, uses up its
+  allowance faster. If you'd rather not keep one, quit every Claude Code window and any
+  other app that runs SAIHM with this key, uninstall the plugin
+  (`claude plugin uninstall saihm`, or from the Installed tab in `/plugin`, then quit that
+  window too) and delete the `recall.` files in `~/.saihm`. Then set up SAIHM with the
+  guide's
   [client steps](https://github.com/SAIHM-Admin/saihm-mcp-server-pro#add-saihm-to-your-ai-client),
   and turn the copy off in each client that uses this key, following
   [How it works](https://github.com/SAIHM-Admin/saihm-mcp-server-pro#how-it-works) in the
@@ -236,10 +240,9 @@ computer where you ran the guide's upgrade command, restart Claude Code, then sa
 ops@saihm.net with [billing] at the start of the subject.
 
 A plan you pay for on the [join page](https://saihm.net/join) is a new identity with its
-own key. A stablecoin plan also needs two settings, `SAIHM_TIER` and
-`SAIHM_PAYMENT_METHOD`, that the plugin doesn't set. For a plan from the join page,
-uninstall the plugin (`claude plugin uninstall saihm`), then set up SAIHM with the client
-steps in the
+own key. For a plan paid in stablecoin, email ops@saihm.net to connect it. For any other
+plan from the join page, uninstall the plugin (`claude plugin uninstall saihm`), then set
+up SAIHM with the client steps in the
 [guide](https://github.com/SAIHM-Admin/saihm-mcp-server-pro#add-saihm-to-your-ai-client),
 using the configuration the page gives you where it gives one. That configuration holds
 your key: don't paste it into a chat, where Claude would see it.
