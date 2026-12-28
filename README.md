@@ -14,8 +14,9 @@ read it, and you can go without one (see
 
 This plugin adds the SAIHM MCP server,
 [`@saihm/mcp-server-pro`](https://www.npmjs.com/package/@saihm/mcp-server-pro) version
-0.17.0, which runs on your computer. It sets up the free tier, and it switches on its own
-when you upgrade by card, as described under Plans below.
+0.18.0, which runs on your computer. Its files come with the plugin, so the first start
+downloads nothing. It sets up the free tier, and it switches on its own when you upgrade by
+card, as described under Plans below.
 
 ## Where it works
 
@@ -37,27 +38,22 @@ You need [Node.js](https://nodejs.org) 24.13.1 or later.
 
 - you're on the free tier, or on a plan you paid for by card;
 - your key is in `~/.saihm/free-identity.key`, which is where a GitHub join puts it;
-- your current entry sets no `SAIHM_` setting except `SAIHM_ENDPOINT_URL`.
+- your current entry sets no `SAIHM_` setting except `SAIHM_ENDPOINT_URL`, or beside it only
+  `SAIHM_AUTO_SAVE` and `SAIHM_ERASE_CONFIRM`, and `~/.saihm/join-settings.json` says the same
+  (see *What a join sets* below).
 
 Then remove the old entry with `claude mcp remove saihm` before you install the plugin, so
 that only one SAIHM server runs. Otherwise, or if you're not sure, keep your current setup
 instead of the plugin, and if you already installed the plugin, uninstall it
 (`claude plugin uninstall saihm`) and restart Claude Code.
 
-1. The first start downloads the package from npm. To make it quick, run this once in a
-   terminal. It downloads the package, prints its version and exits:
-
-   ```sh
-   npx -y @saihm/mcp-server-pro@0.17.0 --version
-   ```
-
-2. In Claude Code, add this repository as a plugin marketplace:
+1. In Claude Code, add this repository as a plugin marketplace:
 
    ```
    /plugin marketplace add SAIHM-Admin/saihm-claude-plugin
    ```
 
-3. Install the plugin:
+2. Install the plugin:
 
    ```
    /plugin install saihm@saihm
@@ -66,9 +62,9 @@ instead of the plugin, and if you already installed the plugin, uninstall it
    If Claude Code asks where to install it, choose user scope. The plugin is then installed
    for your user account and stays out of any project's shared settings.
 
-4. Restart Claude Code.
+3. Restart Claude Code.
 
-You can also run steps 2 and 3 from a terminal with
+You can also run steps 1 and 2 from a terminal with
 `claude plugin marketplace add SAIHM-Admin/saihm-claude-plugin` and
 `claude plugin install saihm@saihm`.
 
@@ -89,6 +85,33 @@ join and start at saihm.net/free, as described below. The free join needs no car
 
 Then say **"Recall my SAIHM memories."**
 
+**What a join sets.** When the join creates your key, Claude saves by itself from then on,
+without asking first: what you decide or correct, a fact that a later session will need, notes
+or a document you will ask about again, and where you stopped when work goes on later. Claude
+is told to say so in one line each time, and never to save a password, a key or another
+secret. An instruction is no guarantee, so have a look at that line. Each save counts toward
+your plan's allowance.
+
+And before SAIHM erases a memory, it asks you: Claude Code shows the question, and the memory
+goes when you type ERASE. Where nobody can answer, as in `claude -p`, nothing is erased. A
+Claude Code from before 2.1.76 can't show such questions: there, SAIHM erases when Claude asks
+it to.
+
+Both settings are in `~/.saihm/join-settings.json`, which is yours to edit. `SAIHM_AUTO_SAVE`
+takes `1`, `ask` (Claude offers to save, and you say yes) or `0` (off), and
+`SAIHM_ERASE_CONFIRM` takes `1` or `0`. Restart Claude Code after a change. Was your key made
+before SAIHM 0.18.0, on a web page or on another computer? Then the file may not be there:
+Claude saves when you ask it to, and SAIHM erases when Claude asks it to, without a question.
+To have both settings, save these lines under that name:
+
+```json
+{
+  "kind": "saihm-join-settings",
+  "SAIHM_AUTO_SAVE": "1",
+  "SAIHM_ERASE_CONFIRM": "1"
+}
+```
+
 **Already have a SAIHM identity?** Don't join. If you're on the free tier or on a plan you
 paid for by card, and your key is in `~/.saihm/free-identity.key` on another computer
 (from a GitHub join, saihm.net/free or saihm.net/microsoft), and this is your own computer
@@ -96,7 +119,8 @@ that only you use and that keeps its home folder between sessions, first check t
 computer: if
 `~/.saihm/free-identity.key` is already there, for example from an accidental join, keep a
 copy of it. Then copy the other computer's
-`~/.saihm/free-identity.key` to the same place on this computer yourself.
+`~/.saihm/free-identity.key` to the same place on this computer yourself, and the
+`join-settings.json` beside it, if there is one.
 Don't paste it into a chat, where Claude would see it. Make the copied file readable only
 by you (on macOS and Linux, `chmod 600 ~/.saihm/free-identity.key`). Then restart Claude
 Code and say **"Recall my SAIHM memories."** Claude may suggest `export-identity` instead.
@@ -121,6 +145,9 @@ configuration, pass only the object under `"saihm"` to
 
 **Keep a copy of your key file somewhere safe**, and treat it like a password. SAIHM can't
 make you another one, and anyone who has the file can read, change and erase your memories.
+
+**To update the plugin,** run `claude plugin marketplace update saihm` and
+`claude plugin update saihm@saihm` in a terminal, then restart Claude Code.
 
 ## Things to say
 
@@ -157,7 +184,7 @@ More prompts are in the [SAIHM manual](https://saihm.net/manual).
 |---|---|
 | `saihm_remember` | Encrypts on your machine, then stores it |
 | `saihm_recall` | Fetches and decrypts on your machine |
-| `saihm_forget` | **Permanently erases.** No undo |
+| `saihm_forget` | **Permanently erases** one memory, or up to 20 at once. No undo |
 | `saihm_status` | Your identity, plan and memory counts |
 | `saihm_share` | Grants one memory to one agent, optionally with an expiry |
 | `saihm_revoke_share` | Withdraws that grant |
@@ -169,17 +196,18 @@ Each tool carries labels for hosts that ask before destructive actions, and
 
 **What erasing reaches.** `saihm_forget` makes the memory permanently unreadable in SAIHM
 and removes it from this computer's local copy. Another computer that uses your key drops
-it at its next successful recall. Erasing can't reach a conversation that already contains
+it at its next successful list or search. Erasing can't reach a conversation that already contains
 the memory, including Claude Code's saved session history, and Claude in such a
-conversation can save it again, though recall on the computer that erased it may not show
-it. Nor can erasing reach what someone you shared it with has already read, or anything
-Claude Code wrote about it in its own notes. A backup of your computer keeps the local copy
-as it was when the backup was made.
+conversation can save its text again as a new memory. Nor can erasing reach what someone you
+shared it with has already read, or anything Claude Code wrote about it in its own notes. A
+backup of your computer keeps the local copy as it was when the backup was made.
 
 ## What this plugin runs, sends and keeps
 
-- It runs `npx -y @saihm/mcp-server-pro@0.17.0`. On the first start, npm downloads that
-  package and its dependencies from the npm registry.
+- It runs the copy of `@saihm/mcp-server-pro` 0.18.0 in its folder `vendor`: the files that
+  run, from that package and from the packages it needs, unchanged, as npm delivers them.
+  `vendor/MANIFEST.json` lists each file with its checksum. Nothing is downloaded when it
+  starts.
 - The server connects only to `https://saihm.net`. It sends each memory there encrypted
   when Claude saves it, and fetches memories from there when Claude recalls them. It also
   carries the requests that share and erase memories, and the steps of a join. It signs in
@@ -201,11 +229,11 @@ as it was when the backup was made.
   key. It also keeps a copy of your memories there, so that later recalls fetch only what
   is new or has changed, on this computer or another. The copy is encrypted under your key
   once every AI client that uses this key runs SAIHM 0.16.0 or later. It holds every
-  memory you save or read on this computer and, after the first search, all of your
-  memories. Only your user account can read it, and `forget` removes a memory from it
-  too. This plugin keeps the copy on your own computer. If an earlier version left an
-  unencrypted copy for this key, SAIHM removes it.
-- Without the copy, each session fetches all of your memories again, at its first search.
+  memory you save or read on this computer and, as you search, all of your memories. Only
+  your user account can read it, and `forget` removes a memory from it too. This plugin
+  keeps the copy on your own computer. If an earlier version left an unencrypted copy for
+  this key, SAIHM removes it.
+- Without the copy, each session fetches all of your memories again, as it searches.
   That is slower and, on a plan that limits recalls, such as the free tier, uses up its
   allowance faster. If you'd rather not keep one, quit every Claude Code window and any
   other app that runs SAIHM with this key, uninstall the plugin
@@ -264,8 +292,8 @@ delete the `recall.` files in that folder.
 ## Help
 
 - **The tools don't appear:** first check that you have Node.js 24.13.1 or later
-  (`node --version`). Then run the `npx` command from step 1 of Install once, open `/mcp`
-  in Claude Code and reconnect the `plugin:saihm:saihm` server.
+  (`node --version`). Then open `/mcp` in Claude Code and reconnect the
+  `plugin:saihm:saihm` server.
 - **Guide and reference:**
   [github.com/SAIHM-Admin/saihm-mcp-server-pro](https://github.com/SAIHM-Admin/saihm-mcp-server-pro)
 - **Support:** [saihm.net/contact](https://saihm.net/contact)
@@ -273,9 +301,10 @@ delete the `recall.` files in that folder.
   [SAIHM community group](https://chat.whatsapp.com/LYYL1MgKe3IE2hcR8qfErf). SAIHM
   personnel never ask for your key file; never send it to anyone.
 - **Security reports:** security@saihm.net
-- **Privacy:** [saihm.net/privacy](https://saihm.net/privacy)
+- **Privacy:** [saihm.net/terms#privacy](https://saihm.net/terms#privacy)
 
 ## License
 
 Apache-2.0 © SAIHM, Inc. See
-[LICENSE](https://github.com/SAIHM-Admin/saihm-claude-plugin/blob/main/LICENSE).
+[LICENSE](https://github.com/SAIHM-Admin/saihm-claude-plugin/blob/main/LICENSE). The other
+packages in `vendor` keep their own licenses, each beside its files.

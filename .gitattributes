@@ -1,0 +1,2 @@
+# The files as npm delivers them, byte for byte, on every system: vendor/MANIFEST.json holds their checksums.
+vendor/** -text
